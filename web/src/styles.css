@@ -213,12 +213,21 @@ button:disabled {
   color: var(--muted);
 }
 
+/* Both layouts fill the part of the screen the on-screen keyboard leaves showing (see viewport.ts). */
+.layout-desktop,
+.layout-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--visible-top, 0px);
+  height: var(--visible-height, 100dvh);
+}
+
 /* ---------- desktop layout ---------- */
 
 .layout-desktop {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  height: 100dvh;
 }
 
 .sidebar {
@@ -619,7 +628,6 @@ button:disabled {
 /* ---------- phone ---------- */
 
 .layout-mobile {
-  height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -725,6 +733,9 @@ button:disabled {
   flex-direction: column;
   gap: 8px;
   padding-bottom: env(safe-area-inset-bottom);
+}
+html[data-keyboard] .mobile-controls {
+  padding-bottom: 0;
 }
 .keybar {
   display: grid;
