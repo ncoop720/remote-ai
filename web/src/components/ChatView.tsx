@@ -5,7 +5,7 @@ import { Markdown } from './Markdown';
 type Tool = Extract<ChatItem, { kind: 'tool' }>;
 type Result = Extract<ChatItem, { kind: 'result' }>;
 type Entry =
-  | { kind: 'user' | 'assistant' | 'command'; id: string; text: string }
+  | { kind: 'user' | 'assistant' | 'command' | 'note'; id: string; text: string }
   | { kind: 'tools'; id: string; tools: Tool[] };
 
 const MAX_ITEMS = 600;
@@ -117,6 +117,7 @@ export function ChatView({ session }: { session: SessionInfo }) {
         <Fragment key={e.id}>
           {e.kind === 'user' && <div className="bubble">{e.text}</div>}
           {e.kind === 'command' && <div className="chat-command mono">{e.text}</div>}
+          {e.kind === 'note' && <div className="chat-command">{e.text}</div>}
           {e.kind === 'assistant' && <Markdown text={e.text} />}
           {e.kind === 'tools' && (
             <div className="tools">

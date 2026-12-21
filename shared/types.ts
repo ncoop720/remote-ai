@@ -119,6 +119,7 @@ export type ChatItem =
   | { kind: 'user'; id: string; text: string; time: string }
   | { kind: 'assistant'; id: string; text: string; time: string }
   | { kind: 'command'; id: string; text: string; time: string }
+  | { kind: 'note'; id: string; text: string; time: string }
   | { kind: 'tool'; id: string; toolUseId: string; name: string; summary: string; time: string }
   | { kind: 'result'; id: string; toolUseId: string; ok: boolean; output: string };
 

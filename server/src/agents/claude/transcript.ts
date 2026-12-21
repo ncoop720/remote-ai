@@ -74,14 +74,21 @@ function parseTaggedUserText(text: string): { kind: 'command' | 'skip'; text: st
  * Turn one transcript line into chat items. Claude Code writes one line per event: user prompts,
  * one assistant line per content block (thinking, text, tool_use), tool results as user lines,
  * and bookkeeping (attachments, modes, snapshots, costs) that the chat doesn't show.
+ *
+ * When the context fills up, Claude Code writes a `compact_boundary` line, then the summary it
+ * carries forward as a user line marked `isCompactSummary`. Like Claude Code's own terminal, the
+ * chat shows only the boundary, as a short note.
  */
 export function parseTranscriptLine(line: string): ChatItem[] {
   let e: {
     type?: string;
+    subtype?: string;
     uuid?: string;
     timestamp?: string;
     isMeta?: boolean;
     isSidechain?: boolean;
+    isCompactSummary?: boolean;
+    isVisibleInTranscriptOnly?: boolean;
     message?: { content?: unknown };
   };
   try {
@@ -89,7 +96,11 @@ export function parseTranscriptLine(line: string): ChatItem[] {
   } catch {
     return [];
   }
+  if (e.type === 'system' && e.subtype === 'compact_boundary' && !e.isSidechain) {
+    return [{ kind: 'note', id: e.uuid ?? '', text: 'Conversation compacted', time: e.timestamp ?? '' }];
+  }
   if ((e.type !== 'user' && e.type !== 'assistant') || e.isMeta || e.isSidechain) return [];
+  if (e.isCompactSummary || e.isVisibleInTranscriptOnly) return [];
   const id = e.uuid ?? '';
   const time = e.timestamp ?? '';
   const content = e.message?.content;

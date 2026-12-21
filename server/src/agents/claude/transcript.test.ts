@@ -56,6 +56,28 @@ test('slash commands show as commands; their output is hidden', () => {
   assert.deepEqual(parseTranscriptLine(line({ type: 'user', message: { content: '<local-command-stdout>Set model</local-command-stdout>' } })), []);
 });
 
+test('compaction shows as a note; the summary it carries forward is hidden', () => {
+  // Shapes copied from a Claude Code 2.1.307 transcript.
+  assert.deepEqual(
+    parseTranscriptLine(
+      line({ type: 'system', subtype: 'compact_boundary', content: 'Conversation compacted', isMeta: false, uuid: 'b', timestamp: 't', compactMetadata: { trigger: 'auto' } }),
+    ),
+    [{ kind: 'note', id: 'b', text: 'Conversation compacted', time: 't' }],
+  );
+  assert.deepEqual(
+    parseTranscriptLine(
+      line({
+        type: 'user',
+        isVisibleInTranscriptOnly: true,
+        isCompactSummary: true,
+        uuid: 's',
+        message: { role: 'user', content: 'This session is being continued from a previous conversation that ran out of context.\n\nSummary:\n1. …' },
+      }),
+    ),
+    [],
+  );
+});
+
 test('failed and long tool results', () => {
   const [item] = parseTranscriptLine(
     line({ type: 'user', uuid: 'r', message: { content: [{ type: 'tool_result', tool_use_id: 't', is_error: true, content: [{ type: 'text', text: 'x'.repeat(3000) }] }] } }),
