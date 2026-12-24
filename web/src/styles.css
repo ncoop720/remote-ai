@@ -213,9 +213,12 @@ button:disabled {
   color: var(--muted);
 }
 
-/* Both layouts fill the part of the screen the on-screen keyboard leaves showing (see viewport.ts). */
-.layout-desktop,
-.layout-mobile {
+/*
+ * While typing with the on-screen keyboard up, both layouts fill only the part of the screen it
+ * leaves showing (see viewport.ts). Otherwise they fill the screen as usual: the visible area an
+ * iPhone reports can be stale, so it is never used unless a box has focus and a keyboard was seen.
+ */
+html[data-keyboard]:has(:is(input, textarea, [contenteditable]):focus) :is(.layout-desktop, .layout-mobile) {
   position: fixed;
   left: 0;
   right: 0;
@@ -228,6 +231,7 @@ button:disabled {
 .layout-desktop {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
+  height: 100dvh;
 }
 
 .sidebar {
@@ -628,6 +632,7 @@ button:disabled {
 /* ---------- phone ---------- */
 
 .layout-mobile {
+  height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -734,7 +739,7 @@ button:disabled {
   gap: 8px;
   padding-bottom: env(safe-area-inset-bottom);
 }
-html[data-keyboard] .mobile-controls {
+html[data-keyboard]:has(:is(input, textarea, [contenteditable]):focus) .mobile-controls {
   padding-bottom: 0;
 }
 .keybar {
