@@ -300,6 +300,13 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
 
   app.get('/api/health', async () => ({ ok: true }));
 
+  // What a phone reports about its screen while something is typed in (web/src/viewport.ts), so
+  // problems fitting the page above an iPhone's keyboard can be read in the log, not guessed.
+  app.post<{ Body: unknown }>('/api/client/viewport', async (req, reply) => {
+    req.log.info({ viewport: JSON.stringify(req.body ?? null).slice(0, 2000) }, 'phone viewport');
+    return reply.code(204).send();
+  });
+
   app.get('/api/projects', async () => sessions.listProjects());
 
   app.get('/api/agents', async () => agents.detect());
